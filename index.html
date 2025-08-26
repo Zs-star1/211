@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مُخطِّط أسبوع رياض الأطفال — ملف واحد</title>
+<style>
+  :root{
+    --bg:#f3faf4; --panel:#ffffff; --ink:#0b3d2c; --muted:#4a6b5e;
+    --acc1:#66bb6a; --acc2:#81c784; --danger:#e53935; --warn:#f9a825;
+    --border:#e2eee6; --shadow:0 10px 20px rgba(0,0,0,.06);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,var(--bg),#ffffff);font-family:Arial,system-ui,-apple-system; color:var(--ink)}
+  header{
+    position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--acc2),#c8e6c9);
+    box-shadow:0 2px 10px rgba(0,0,0,.08)
+  }
+  .nav{max-width:1200px;margin:auto;padding:14px 16px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:10px;align-items:center}
+  .brand .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(180deg,var(--acc1),var(--acc2));box-shadow:var(--shadow)}
+  h1{font-size:18px;margin:0}
+  main{max-width:1200px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:360px 1fr;gap:18px}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:16px
+  }
+  .card h2{font-size:18px;margin:0 0 10px 0}
+  label{display:block;margin:8px 0 4px 0;font-weight:600}
+  input[type="text"],input[type="date"],textarea,select{
+    width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink)
+  }
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .muted{color:var(--muted);font-size:13px}
+  .btn{
+    appearance:none;border:0;border-radius:14px;padding:10px 14px;cursor:pointer;
+    background:var(--acc1);color:#fff;font-weight:700
+  }
+  .btn.secondary{background:#2e7d32}
+  .btn.ghost{background:#eef7f0;color:#1b5e20}
+  .btn.warn{background:var(--warn);color:#222}
+  .btn.danger{background:var(--danger)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+  ul.clean{list-style:none;margin:0;padding:0}
+  .session{border:1px dashed var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:#fcfffd}
+  .session .title{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#e8f5e9;border:1px solid var(--border);font-size:12px;margin:2px}
+  .student{display:flex;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:#fff}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .gallery figure{margin:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+  .gallery img{display:block;width:100%;height:120px;object-fit:cover}
+  .gallery figcaption{padding:6px 8px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+  .search{display:flex;gap:8px}
+  .kbd{font:12px/1.2 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:#eef7f0;border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+  footer{max-width:1200px;margin:20px auto;padding:8px 16px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand"><div class="logo" aria-hidden="true"></div><h1>مُخطِّط أسبوع رياض الأطفال</h1></div>
+    <div class="toolbar">
+      <button class="btn" id="btnExport">تصدير JSON</button>
+      <label class="btn ghost" for="importFile" style="cursor:pointer">استيراد JSON</label>
+      <input id="importFile" type="file" accept="application/json" hidden>
+      <button class="btn warn" id="btnClear">تفريغ كل البيانات</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- لوحة الإنشاء/التحرير -->
+  <section class="card" aria-labelledby="formTitle">
+    <h2 id="formTitle">إدارة الجلسة</h2>
+    <div class="row">
+      <div>
+        <label for="date">تاريخ الجلسة</label>
+        <input type="date" id="date" required>
+      </div>
+      <div>
+        <label for="title">عنوان اختياري</label>
+        <input type="text" id="title" placeholder="مثال: أنشطة الخميس">
+      </div>
+    </div>
+
+    <label>الأنشطة</label>
+    <div class="row-3" id="activitiesBox"></div>
+    <p class="muted">نصائح: اختر نشاطًا واحدًا على الأقل. يمكنك تعديل القائمة لاحقًا.</p>
+
+    <label for="notes">تعليمات/ملاحظات الجلسة</label>
+    <textarea id="notes" placeholder="اكتب التعليمات للمعلم/الطلاب..."></textarea>
+
+    <hr>
+
+    <h3>الطلاب</h3>
+    <div class="row">
+      <input type="text" id="studentName" placeholder="اسم الطالب">
+      <div class="row">
+        <input type="text" id="studentComfort" placeholder="مستوى الراحة 0..10">
+        <select id="studentSafety">
+          <option value="true">واعي بالسلامة: نعم</option>
+          <option value="false">واعي بالسلامة: لا</option>
+        </select>
+      </div>
+    </div>
+    <div class="toolbar" style="margin-top:8px">
+      <button class="btn secondary" id="btnAddStudent">إضافة طالب</button>
+      <span class="muted">اختصار: <span class="kbd">Alt</span> + <span class="kbd">A</span></span>
+    </div>
+    <ul class="clean" id="studentsList"></ul>
+
+    <hr>
+
+    <h3>صور الجلسة</h3>
+    <div class="toolbar">
+      <label class="btn ghost" for="imgInput" style="cursor:pointer">رفع صور</label>
+      <input id="imgInput" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="gallery" id="gallery"></div>
+
+    <hr>
+    <div class="toolbar">
+      <button class="btn" id="btnSave">حفظ الجلسة</button>
+      <button class="btn warn" id="btnReset">تفريغ النموذج</button>
+      <button class="btn danger" id="btnDelete" disabled>حذف الجلسة الحالية</button>
+    </div>
+    <p class="muted">يتم الحفظ محليًا في متصفحك عبر <b>localStorage</b>، بدون إنترنت.</p>
+  </section>
+
+  <!-- قائمة الجلسات / البحث -->
+  <section class="card">
+    <h2>الجلسات المحفوظة</h2>
+    <div class="search">
+      <input type="date" id="searchDate">
+      <input type="text" id="searchText" placeholder="بحث بالعنوان/التعليمات/الطلاب/النشاط">
+      <button class="btn ghost" id="btnSearch">بحث</button>
+      <button class="btn ghost" id="btnClearSearch">مسح</button>
+    </div>
+    <hr>
+    <div id="sessionsContainer"></div>
+  </section>
+</main>
+
+<footer>
+  <p>الأخضر الفاتح • RTL • ملف واحد. لتفادي إدخال خبيث، نقوم بتنظيف النصوص قبل العرض، والتحقق من مدى (0..10) لمستوى الراحة.</p>
+</footer>
+
+<script>
+/* ===================== الإعدادات والثوابت ===================== */
+const STORAGE_KEY = "preschool.week.v1";
+const ACTIVITIES = [
+  {id:1, name:"الترحيب"}, {id:2, name:"ترفيهي"}, {id:3, name:"تعليمي"},
+  {id:4, name:"تواصل اجتماعي"}, {id:5, name:"سلامة"}, {id:6, name:"التعلّم باللعب"},
+  {id:7, name:"تواصل مع الأسرة"}, {id:8, name:"إدارة الأخطاء"}, {id:9, name:"أداء"},
+  {id:10, name:"صيانة"}, {id:11, name:"اختبارات"}, {id:12, name:"توثيق"}, {id:13, name:"تجربة المستخدم"},
+];
+
+/* ===================== أدوات أمان/تنظيف ===================== */
+function sanitize(text){
+  if (typeof text !== "string") return "";
+  return text.replace(/[<>&"'`]/g, s=>({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&#39;", "`":"&#96;" }[s]));
+}
+function toInt(val, fallback=0){
+  const n = parseInt(String(val),10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/* ===================== الحالة ===================== */
+let state = {
+  sessions: [], // [{id, date, title, notes, activities:[id], students:[{name,comfort,safety}], images:[{id,src,name}]}]
+  currentId: null
+};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){ state.sessions = []; return }
+    const parsed = JSON.parse(raw);
+    state.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+  }catch(e){ console.warn("Load error", e); state.sessions=[] }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({sessions: state.sessions}));
+}
+
+/* ===================== DOM refs ===================== */
+const activitiesBox = document.getElementById("activitiesBox");
+const dateInput = document.getElementById("date");
+const titleInput = document.getElementById("title");
+const notesInput = document.getElementById("notes");
+const stuName = document.getElementById("studentName");
+const stuComfort = document.getElementById("studentComfort");
+const stuSafety = document.getElementById("studentSafety");
+const studentsList = document.getElementById("studentsList");
+const gallery = document.getElementById("gallery");
+const btnAddStudent = document.getElementById("btnAddStudent");
+const btnSave = document.getElementById("btnSave");
+const btnReset = document.getElementById("btnReset");
+const btnDelete = document.getElementById("btnDelete");
+const sessionsContainer = document.getElementById("sessionsContainer");
+const searchDate = document.getElementById("searchDate");
+const searchText = document.getElementById("searchText");
+const btnSearch = document.getElementById("btnSearch");
+const btnClearSearch = document.getElementById("btnClearSearch");
+const imgInput = document.getElementById("imgInput");
+const btnExport = document.getElementById("btnExport");
+const importFile = document.getElementById("importFile");
+const btnClearAll = document.getElementById("btnClear");
+
+/* ===================== تهيئة الأنشطة في النموذج ===================== */
+function renderActivitiesOptions(selected=[]){
+  activitiesBox.innerHTML = "";
+  ACTIVITIES.forEach(a=>{
+    const id = "act_"+a.id;
+    const wrap = document.createElement("label");
+    wrap.style.display="flex"; wrap.style.alignItems="center"; wrap.style.gap="6px";
+    wrap.innerHTML = `<input type="checkbox" id="${id}" value="${a.id}"> <span>${sanitize(a.name)}</span>`;
+    activitiesBox.appendChild(wrap);
+    const cb = wrap.querySelector("input");
+    cb.checked = selected.includes(a.id);
+  });
+}
+
+/* ===================== طلاب ===================== */
+let tempStudents = []; // للعمل على النموذج قبل الحفظ
+function renderStudents(){
+  studentsList.innerHTML = "";
+  if(tempStudents.length===0){ studentsList.innerHTML = `<li class="muted">لا يوجد طلاب مضافون بعد.</li>`; return; }
+  tempStudents.forEach((st,idx)=>{
+    const li = document.createElement("li");
+    li.className = "student";
+    li.innerHTML = `
+      <div>
+        <b>${sanitize(st.name)}</b> &nbsp; <span class="muted">راحة: ${st.comfort}/10 • سلامة: ${st.safety?"نعم":"لا"}</span>
+      </div>
+      <div class="toolbar">
+        <button class="btn ghost" data-edit="${idx}">تعديل</button>
+        <button class="btn danger" data-del="${idx}">حذف</button>
+      </div>
+    `;
+    studentsList.appendChild(li);
+  });
+}
+btnAddStudent.addEventListener("click", ()=>{
+  const name = sanitize(stuName.value.trim());
+  const comfort = toInt(stuComfort.value, -1);
+  const safety = (stuSafety.value==="true");
+  if(!name){ alert("الرجاء إدخال اسم الطالب."); return; }
+  if(comfort<0 || comfort>10){ alert("مستوى الراحة يجب أن يكون بين 0 و 10."); return; }
+  tempStudents.push({name, comfort, safety});
+  stuName.value=""; stuComfort.value="";
+  renderStudents();
+});
+studentsList.addEventListener("click",(e)=>{
+  const t = e.target;
+  if(t.dataset.del !== undefined){
+    const i = parseInt(t.dataset.del,10);
+    tempStudents.splice(i,1); renderStudents(); return;
+  }
+  if(t.dataset.edit !== undefined){
+    const i = parseInt(t.dataset.edit,10);
+    const st = tempStudents[i];
+    const newName = prompt("اسم الطالب:", st.name) ?? st.name;
+    const newComfort = toInt(prompt("مستوى الراحة 0..10:", st.comfort), st.comfort);
+    if(newComfort<0 || newComfort>10){ alert("قيمة غير صحيحة."); return; }
+    const newSafety = confirm("هل الطالب واعٍ بالسلامة؟ (نعم=موافق / لا=إلغاء)") ? true : false;
+    tempStudents[i] = {name:sanitize(newName.trim()), comfort:newComfort, safety:newSafety};
+    renderStudents();
+  }
+});
+
+/* ===================== الصور ===================== */
+let tempImages = []; // {id, src, name}
+imgInput.addEventListener("change", async (e)=>{
+  const files = Array.from(e.target.files||[]);
+  for(const f of files){
+    if(!f.type.startsWith("image/")) continue;
+    const src = await fileToDataURL(f);
+    tempImages.push({id:crypto.randomUUID(), src, name:f.name});
+  }
+  renderGallery();
+  imgInput.value = "";
+});
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+function renderGallery(){
+  gallery.innerHTML = "";
+  if(tempImages.length===0){ gallery.innerHTML = `<div class="muted">لا توجد صور مضافة بعد.</div>`; return; }
+  tempImages.forEach(img=>{
+    const fig = document.createElement("figure");
+    fig.innerHTML = `
+      <img alt="صورة مرفوعة" src="${img.src}">
+      <figcaption>
+        <span title="${sanitize(img.name)}">${truncate(sanitize(img.name),18)}</span>
+        <button class="btn danger" data-delimg="${img.id}">حذف</button>
+      </figcaption>`;
+    gallery.appendChild(fig);
+  });
+}
+gallery.addEventListener("click",(e)=>{
+  const id = e.target.dataset.delimg;
+  if(!id) return;
+  tempImages = tempImages.filter(x=>x.id!==id);
+  renderGallery();
+});
+function truncate(s, n){ return s.length>n ? s.slice(0,n-1)+"…" : s }
+
+/* ===================== جلسات ===================== */
+function resetForm(){
+  state.currentId = null;
+  dateInput.value = ""; titleInput.value=""; notesInput.value="";
+  renderActivitiesOptions([]);
+  tempStudents = [];
+  tempImages = [];
+  renderStudents(); renderGallery();
+  btnDelete.disabled = true;
+}
+btnReset.addEventListener("click", resetForm);
+
+function getSelectedActivities(){
+  return Array.from(activitiesBox.querySelectorAll("input[type=checkbox]"))
+    .filter(cb=>cb.checked).map(cb=>parseInt(cb.value,10));
+}
+
+btnSave.addEventListener("click", ()=>{
+  const date = dateInput.value;
+  const acts = getSelectedActivities();
+  const title = sanitize(titleInput.value.trim());
+  const notes = sanitize(notesInput.value.trim());
+  if(!date){ alert("الرجاء اختيار تاريخ."); return; }
+  if(acts.length===0){ alert("اختر نشاطًا واحدًا على الأقل."); return; }
+  if(tempStudents.length===0 && !confirm("لا يوجد طلاب مضافون. هل تود الحفظ على أي حال؟")) return;
+
+  const entry = {
+    id: state.currentId || crypto.randomUUID(),
+    date, title, notes, activities: acts,
+    students: tempStudents.map(s=>({name:sanitize(s.name), comfort:toInt(s.comfort,5), safety:!!s.safety})),
+    images: tempImages.map(i=>({id:i.id, src:i.src, name:sanitize(i.name)})),
+    updatedAt: new Date().toISOString()
+  };
+
+  const idx = state.sessions.findIndex(s=>s.id===entry.id);
+  if(idx>-1){ state.sessions[idx]=entry; } else { state.sessions.push(entry); }
+  save(); renderSessions(); alert("✅ تم حفظ الجلسة."); btnDelete.disabled = false;
+});
+
+btnDelete.addEventListener("click", ()=>{
+  if(!state.currentId) return;
+  if(!confirm("تأكيد حذف هذه الجلسة؟ لا يمكن التراجع.")) return;
+  state.sessions = state.sessions.filter(s=>s.id!==state.currentId);
+  save(); renderSessions(); resetForm(); alert("تم الحذف.");
+});
+
+function renderSessions(list = state.sessions){
+  // ترتيب الأحدث فالأقدم
+  list = [...list].sort((a,b)=> (a.date<b.date?1:a.date>b.date?-1:0));
+  sessionsContainer.innerHTML = "";
+  if(list.length===0){ sessionsContainer.innerHTML = `<div class="muted">لا توجد جلسات محفوظة بعد.</div>`; return; }
+  list.forEach(s=>{
+    const div = document.createElement("div");
+    div.className="session";
+    const activityChips = s.activities.map(id=>{
+      const nm = ACTIVITIES.find(a=>a.id===id)?.name || ("نشاط #"+id);
+      return `<span class="chip">${sanitize(nm)}</span>`;
+    }).join(" ");
+    const studentsLine = s.students.slice(0,5).map(st=>sanitize(st.name)).join("، ") + (s.students.length>5?" ...":"");
+    div.innerHTML = `
+      <div class="title">
+        <div><b>${sanitize(s.title||("جلسة "+formatDate(s.date)))}</b> <span class="muted">(${formatDate(s.date)})</span></div>
+        <div class="toolbar">
+          <button class="btn ghost" data-load="${s.id}">فتح/تعديل</button>
+          <button class="btn danger" data-del="${s.id}">حذف</button>
+        </div>
+      </div>
+      <div style="margin-top:8px">${activityChips}</div>
+      <div class="muted" style="margin-top:6px">طلاب: ${sanitize(studentsLine||"—")}</div>
+      ${s.notes ? `<div class="muted" style="margin-top:6px">تعليمات: ${sanitize(truncate(s.notes,120))}</div>` : ""}
+    `;
+    sessionsContainer.appendChild(div);
+  });
+}
+sessionsContainer.addEventListener("click",(e)=>{
+  const t = e.target;
+  if(t.dataset.load){
+    const s = state.sessions.find(x=>x.id===t.dataset.load);
+    if(!s) return;
+    state.currentId = s.id;
+    dateInput.value = s.date;
+    titleInput.value = s.title||"";
+    notesInput.value = s.notes||"";
+    renderActivitiesOptions(s.activities);
+    tempStudents = s.students.map(x=>({name:x.name, comfort:x.comfort, safety:!!x.safety}));
+    tempImages = s.images.map(x=>({id:x.id, src:x.src, name:x.name}));
+    renderStudents(); renderGallery();
+    btnDelete.disabled = false;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  if(t.dataset.del){
+    const id = t.dataset.del;
+    if(!confirm("تأكيد حذف هذه الجلسة؟")) return;
+    state.sessions = state.sessions.filter(s=>s.id!==id);
+    save(); renderSessions();
+    if(state.currentId===id) resetForm();
+  }
+});
+
+/* ===================== بحث ===================== */
+btnSearch.addEventListener("click", ()=>{
+  const d = searchDate.value;
+  const q = (searchText.value||"").trim().toLowerCase();
+  const filtered = state.sessions.filter(s=>{
+    const dateOk = d ? s.date===d : true;
+    const hay = [
+      s.title||"", s.notes||"",
+      ...s.students.map(st=>st.name),
+      ...s.activities.map(id => ACTIVITIES.find(a=>a.id===id)?.name||"")
+    ].join(" ").toLowerCase();
+    const textOk = q ? hay.includes(q) : true;
+    return dateOk && textOk;
+  });
+  renderSessions(filtered);
+});
+btnClearSearch.addEventListener("click", ()=>{ searchDate.value=""; searchText.value=""; renderSessions(); });
+
+/* ===================== تصدير/استيراد/تفريغ ===================== */
+btnExport.addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify({sessions:state.sessions}, null, 2)], {type:"application/json;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "preschool_sessions_backup.json";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+importFile.addEventListener("change", async (e)=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  try{
+    const text = await f.text();
+    const data = JSON.parse(text);
+    if(!Array.isArray(data.sessions)) throw new Error("صيغة غير صحيحة.");
+    if(!confirm("سيتم استبدال البيانات الحالية. متابعة؟")) return;
+    state.sessions = data.sessions;
+    save(); renderSessions(); resetForm();
+    alert("تم الاستيراد بنجاح.");
+  }catch(err){ alert("فشل الاستيراد: " + err.message) }
+  importFile.value="";
+});
+btnClearAll.addEventListener("click", ()=>{
+  if(!confirm("تحذير: حذف كل البيانات نهائيًا؟")) return;
+  state.sessions = []; save(); renderSessions(); resetForm();
+});
+
+/* ===================== مساعدات ===================== */
+function formatDate(dStr){
+  // dStr: "YYYY-MM-DD" -> "DD/MM/YYYY"
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr;
+  const [y,m,d] = dStr.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/* ===================== اختصارات لوحة المفاتيح ===================== */
+document.addEventListener("keydown",(e)=>{
+  if(e.altKey && e.key.toLowerCase()==="a"){ e.preventDefault(); btnAddStudent.click(); }
+});
+
+/* ===================== بدء التشغيل ===================== */
+(function init(){
+  load();
+  renderActivitiesOptions([]);
+  renderSessions();
+  resetForm();
+})();
+</script>
+</body>
+</html>
